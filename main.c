@@ -24,19 +24,19 @@ int main(int argc, char** argv){
     if (state == NULL) return 1;
 
     SDL_Init(SDL_INIT_VIDEO);
-    SDL_Window* win = SDL_CreateWindow(
-        "Gameboy emulator", WIDTH, HEIGHT, 0
-    );
+    //SDL_Window* win = SDL_CreateWindow(
+    //    "Gameboy emulator", WIDTH, HEIGHT, 0
+    //);
 
-    SDL_Renderer* renderer = SDL_CreateRenderer(win, NULL);
+    //SDL_Renderer* renderer = SDL_CreateRenderer(win, NULL);
     
-    SDL_Texture* tex = SDL_CreateTexture(
-        renderer,
-        SDL_PIXELFORMAT_XRGB8888,
-        SDL_TEXTUREACCESS_STREAMING,
-        WIDTH,
-        HEIGHT
-    );
+    //SDL_Texture* tex = SDL_CreateTexture(
+    //    renderer,
+    //    SDL_PIXELFORMAT_XRGB8888,
+    //    SDL_TEXTUREACCESS_STREAMING,
+    //    WIDTH,
+    //    HEIGHT
+    //);
 
     uint8_t running = 1;
     SDL_Event event;
@@ -44,17 +44,22 @@ int main(int argc, char** argv){
     state->start_time = SDL_GetTicksNS();
     printf("init time: %llums\n", SDL_GetTicks());
     while (running) {
-//        printf("0x%X | 0x%X\n", *state->cpu->PC, mm_read(state, *state->cpu->PC));
+        while (SDL_PollEvent(&event)){
+            if (event.type == SDL_EVENT_QUIT){
+                running = 0;
+            }
+        }
+
+        printf("0x%X | 0x%X | 0x%X\n", *state->cpu->PC, mm_read(state, *state->cpu->PC), *state->cpu->C);
         cpu_cycle(state);
 //        printState(state);
-
         if (*state->cpu->PC == 16 * 1024) return 0;
     }
 
-    SDL_DestroyTexture(tex);
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(win);
-    SDL_Quit();
+    //SDL_DestroyTexture(tex);
+    //SDL_DestroyRenderer(renderer);
+    //SDL_DestroyWindow(win);
+    //SDL_Quit();
     
     freeGameboy(state);
 }

@@ -97,15 +97,15 @@ void inc_bc(State* state){
 
 void inc_u8(State* s, uint8_t* v){
     setSubtraction(s, 0);
-    if (*v == 0xFF){
+    (*v)++;
+    
+    if (*v == 0x00){
         setZ(s, 1);
         setHalfCarry(s, 1);
     } else {
         setHalfCarry(s, 0);
         setZ(s, 0);
     }
-
-    (*v)++;
 }
 
 void dec_u8(State* s, uint8_t* v){

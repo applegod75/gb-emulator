@@ -14,13 +14,24 @@ void dispatchIoWrite(State* state, uint16_t address, uint8_t val){
     if (address == 0xFF50 && val != 0) { // unmap bootrom
         memcpy(state->mem->rom_bank_0, state->loaded_cartridge->data, 0xFF);
     }
+
+    if (address == 0xFF01){
+        state->SB = val;
+    }
+
+    if (address == 0xFF02 && val == 0x81){
+        printf("%c", state->SB);
+    }
 }
 
 uint8_t mm_read(State* state, uint16_t address){
     if (address <= 0x3FFF) return state->mem->rom_bank_0         [address];
     if (address <= 0x7FFF) return state->mem->selected_rom_bank  [(address - 0x4000)];
     if (address <= 0x9FFF) return state->mem->selected_vram      [(address - 0x8000)];
-    if (address <= 0xBFFF) return state->mem->external_ram       [(address - 0xA000)];
+    if (address <= 0xBFFF) {
+        if (state->mem->external_ram == NULL) return 0x0;
+        return state->mem->external_ram[(address - 0xA000)];
+    }
     if (address <= 0xCFFF) return state->mem->wram               [(address - 0xC000)];
     if (address <= 0xDFFF) return state->mem->selected_wram      [(address - 0xD000)];
     if (address <= 0xFDFF) return mm_read(state, address - 0x2000);
@@ -37,7 +48,10 @@ void mm_write(State* state, uint16_t address, uint8_t val){
     // here else if's are actually required because the fn doesn't return after every if statement.
     if (address <= 0x7FFF) dispatchRomWrite(state, address, val);
     else if (address <= 0x9FFF) state->mem->selected_vram        [(address - 0x8000)] = val;
-    else if (address <= 0xBFFF) state->mem->external_ram         [(address - 0xA000)] = val;
+    else if (address <= 0xBFFF) {
+        if (state->mem->external_ram == NULL) return;
+        state->mem->external_ram[(address - 0xA000)] = val;
+    }
     else if (address <= 0xCFFF) state->mem->wram                 [(address - 0xC000)] = val;
     else if (address <= 0xDFFF) state->mem->selected_wram        [(address - 0xD000)] = val;
     else if (address <= 0xFDFF) mm_write(state, address - 0x2000, val);

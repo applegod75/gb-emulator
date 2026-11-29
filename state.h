@@ -1,4 +1,5 @@
 #ifndef GB_EMULATOR_STATE_H_
+
 #define GB_EMULATOR_STATE_H_
 
 #include <SDL3/SDL.h>
@@ -16,6 +17,7 @@ typedef struct {
     Uint32* pixel_buf;
     uint8_t debug_mode;
     uint8_t should_enable_interrupts;
+    uint8_t SB;
 } State;
 
 
