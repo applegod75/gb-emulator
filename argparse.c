@@ -11,7 +11,7 @@ uint8_t fileExists(char* name){
 
 Args* parseArgs(int argc, char** argv){
     if (argc < 2) {
-        printf("usage: gb_emulator [OPTIONS] [ROM]");
+        printf("usage: gb_emulator [OPTIONS] [ROM]\n");
         return NULL; 
     }
 

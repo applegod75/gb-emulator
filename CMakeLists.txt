@@ -6,9 +6,7 @@ set(CMAKE_C_STANDARD_REQUIRED true)
 project(gb_emulator C)
 
 add_executable(gb_emulator)
-add_subdirectory(SDL)
-
-dep_option(SDL_TESTS "build sdl tests" OFF SDL_TEST OFF)
+find_package(SDL3)
 
 target_sources(gb_emulator PRIVATE
     main.c

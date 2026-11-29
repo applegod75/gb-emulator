@@ -8,13 +8,14 @@
 
 void printState(State* state) {
     if (state == NULL) return;
-    printf("cpu state: \n");
-    printf("\tAF = 0x%X\n", *state->cpu->AF);
-    printf("\tBC = 0x%X\n", *state->cpu->BC);
-    printf("\tDE = 0x%X\n", *state->cpu->DE);
-    printf("\tHL = 0x%X\n", *state->cpu->HL);
-    printf("\tSP = 0x%X\n", *state->cpu->SP);
-    printf("\tPC = 0x%X\n", *state->cpu->PC);
+    printf("AF=0x%04X | BC=0x%04X | DE=0x%04X | HL=0x%04X | SP=0x%04X | PC=0x%04X | *PC=%02X\n", *state->cpu->AF, *state->cpu->BC, *state->cpu->DE, *state->cpu->HL, *state->cpu->SP, *state->cpu->PC, mm_read(state, *state->cpu->PC));
+//    printf("cpu state: \n");
+//    printf("\tAF = 0x%X\n", *state->cpu->AF);
+//    printf("\tBC = 0x%X\n", *state->cpu->BC);
+//    printf("\tDE = 0x%X\n", *state->cpu->DE);
+//    printf("\tHL = 0x%X\n", *state->cpu->HL);
+//    printf("\tSP = 0x%X\n", *state->cpu->SP);
+//    printf("\tPC = 0x%X\n", *state->cpu->PC);
 }
 
 int main(int argc, char** argv){
@@ -50,9 +51,9 @@ int main(int argc, char** argv){
             }
         }
 
-        printf("0x%X | 0x%X | 0x%X\n", *state->cpu->PC, mm_read(state, *state->cpu->PC), *state->cpu->C);
+//        printf("0x%X | 0x%X\n", *state->cpu->PC, mm_read(state, *state->cpu->PC));
         cpu_cycle(state);
-//        printState(state);
+        printState(state);
         if (*state->cpu->PC == 16 * 1024) return 0;
     }
 

@@ -121,7 +121,7 @@ void dec_u8(State* s, uint8_t* v){
         setZ(s, 0);
     }
 
-    (*v)++;
+    (*v)--;
 }
 
 void rotrc(State* s, uint8_t* v, uint8_t set_zero){
@@ -1773,14 +1773,14 @@ void call_z_a16(State* state){
         (*state->cpu->PC) += 3;
         sleep_cycles(state, 3);
     } else {
-        push_u16(state, *state->cpu->PC);
+        push_u16(state, (*state->cpu->PC) + 3);
         (*state->cpu->PC) = read_d16(state);
         sleep_cycles(state, 6);
     }
 }
 
 void call_a16(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 3);
     (*state->cpu->PC) = read_d16(state);
     sleep_cycles(state, 6);
 }
@@ -1829,7 +1829,7 @@ void call_nc_a16(State* state){
         (*state->cpu->PC) += 3;
         sleep_cycles(state, 3);
     } else {
-        push_u16(state, *state->cpu->PC);
+        push_u16(state, (*state->cpu->PC) + 3);
         (*state->cpu->PC) = read_d16(state);
         sleep_cycles(state, 6);
     }
@@ -1885,7 +1885,7 @@ void call_c_a16(State* state){
         (*state->cpu->PC) += 3;
         sleep_cycles(state, 3);
     } else {
-        push_u16(state, (*state->cpu->PC));
+        push_u16(state, (*state->cpu->PC) + 3);
         (*state->cpu->PC) = read_d16(state);
         sleep_cycles(state, 6);
     }
