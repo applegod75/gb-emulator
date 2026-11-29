@@ -8,7 +8,7 @@
 
 void printState(State* state) {
     if (state == NULL) return;
-    printf("AF=0x%04X | BC=0x%04X | DE=0x%04X | HL=0x%04X | SP=0x%04X | PC=0x%04X | *PC=%02X\n", *state->cpu->AF, *state->cpu->BC, *state->cpu->DE, *state->cpu->HL, *state->cpu->SP, *state->cpu->PC, mm_read(state, *state->cpu->PC));
+    printf("AF=0x%04X | BC=0x%04X | DE=0x%04X | HL=0x%04X | SP=0x%04X | PC=0x%04X | *PC=0x%02X | *(PC+1)=0x%02X\n", *state->cpu->AF, *state->cpu->BC, *state->cpu->DE, *state->cpu->HL, *state->cpu->SP, *state->cpu->PC, mm_read(state, *state->cpu->PC), mm_read(state, (*state->cpu->PC) + 1));
 //    printf("cpu state: \n");
 //    printf("\tAF = 0x%X\n", *state->cpu->AF);
 //    printf("\tBC = 0x%X\n", *state->cpu->BC);
@@ -53,7 +53,7 @@ int main(int argc, char** argv){
 
 //        printf("0x%X | 0x%X\n", *state->cpu->PC, mm_read(state, *state->cpu->PC));
         cpu_cycle(state);
-        printState(state);
+//        printState(state);
         if (*state->cpu->PC == 16 * 1024) return 0;
     }
 

@@ -518,30 +518,32 @@ void ld_h_d8(State* state){
     sleep_cycles(state, 2);
 }
 
+// (lowkey stole this from the internet)
 void daa(State* state){ // very scary instruction
-    uint8_t op = (getSubtraction(state)) ? (-1) : (1); // no repeated code in my codebase >:3
-    if (getHalfCarry(state)){
-        *state->cpu->A += (op * 0x06);
+    if (!getSubtraction(state)){
+	if (getCarry(state) || (*state->cpu->A) > 0x99) {
+	    (*state->cpu->A) += 0x60;
+	    setCarry(state, 1);
+	}
+
+	if (getHalfCarry(state) || ((*state->cpu->A) & 0x0f) > 0x09){
+	    (*state->cpu->A) += 0x06;
+	}
+    } else {
+	if (getCarry(state)) (*state->cpu->A) -= 0x60;
+	if (getHalfCarry(state)) (*state->cpu->A) -= 0x06;
     }
-    
+
+    if (*state->cpu->A == 0){
+	setZ(state, 1);
+    } else {
+	setZ(state, 0);
+    }
+
     setHalfCarry(state, 0);
 
-    if (getCarry(state)){
-        *state->cpu->A += (op * 0x60);
-    }
-    
-    if (*state->cpu->A > 0x99) {
-        setCarry(state, 1);
-        *state->cpu->A += (op * 0x60);
-    } else {
-        setCarry(state, 0);
-    }
-
-    if (*state->cpu->A == 0x0){
-        setZ(state, 1);
-    } else {
-        setZ(state, 0);
-    }
+    sleep_cycle(state);
+    (*state->cpu->PC)++;
 }
 
 void jr_z_s8(State* state){
@@ -1095,6 +1097,8 @@ void ldhl_l(State* state){
 
 void halt(State* state){
 	printf("WARN: reached unimplemented instruction 'HALT', skipping...\n");
+	(*state->cpu->PC)++;
+	sleep_cycle(state);
 }
 
 void add_a_a(State* state){
@@ -1713,7 +1717,7 @@ void call_nz_a16(State* state){
         sleep_cycles(state, 3);
     } else {
         push_u16(state, (*state->cpu->PC) + 3);
-        (*state->cpu->PC) += read_d16(state);
+        (*state->cpu->PC) = read_d16(state);
         sleep_cycles(state, 6);
     }
 }
@@ -1732,7 +1736,7 @@ void add_a_d8(State* state){
 }
 
 void rst_0(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x00;
     sleep_cycles(state, 4);
 }
@@ -1793,7 +1797,7 @@ void adc_a_d8(State* state){
 }
 
 void rst_1(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x08;
     sleep_cycles(state, 4);
 }
@@ -1849,7 +1853,7 @@ void sub_d8(State* state){
 }
 
 void rst_2(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x10;
     sleep_cycles(state, 4);
 }
@@ -1900,7 +1904,7 @@ void sbc_a_d8(State* state){
 }
 
 void rst_3(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x18;
     sleep_cycles(state, 4);
 }
@@ -1945,7 +1949,7 @@ void and_d8(State* state){
 }
 
 void rst_4(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x20;
     sleep_cycles(state, 4);
 }
@@ -1986,10 +1990,13 @@ void xor_d8(State* state){
     } else {
         setZ(state, 0);
     }
+
+    (*state->cpu->PC) += 2;
+    sleep_cycles(state, 2);
 }
 
 void rst_5(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     (*state->cpu->PC) = 0x28;
     sleep_cycles(state, 4);
 }
@@ -2001,7 +2008,7 @@ void ld_aa8(State* state){
 }
 
 void pop_af(State* state){
-    (*state->cpu->AF) = pop(state);
+    (*state->cpu->AF) = (pop(state) & 0xFFF0);
     (*state->cpu->PC)++;
     sleep_cycles(state, 2);
 }
@@ -2035,10 +2042,13 @@ void or_d8(State* state){
     } else {
         setZ(state, 0);
     }
+
+    (*state->cpu->PC) += 2;
+    sleep_cycles(state, 2);
 }
 
 void rst_6(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC) + 1);
     *state->cpu->PC = 0x30;
     sleep_cycles(state, 4);
 }
@@ -2088,7 +2098,7 @@ void cp_d8(State* state){
 }
 
 void rst_7(State* state){
-    push_u16(state, *state->cpu->PC);
+    push_u16(state, (*state->cpu->PC + 1));
     (*state->cpu->PC) = 0x38;
     sleep_cycles(state, 4);
 }
